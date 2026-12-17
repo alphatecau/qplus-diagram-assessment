@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Q+ Diagram Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,650;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+  button, summary, input { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  :root{
+    --bg:#f4f5f1; --panel:#ffffff; --panel2:#eceee7; --ink:#161a16; --muted:#525a52;
+    --line:#d4d9cf; --accent:#1c7a2e; --accent-ink:#0e5c1f; --accent-soft:#e2f2df;
+    --false:#b3261e; --false-soft:#fbe7e4; --undef:#8a5a00; --undef-soft:#fbf0d3;
+    --unsup:#9a3d12; --unsup-soft:#fae8dd; --sup:#1c7a2e; --sup-soft:#e2f2df;
+    --code-bg:#161a16; --code-ink:#c9f7c2;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c0e0c; --panel:#151815; --panel2:#1c201c; --ink:#eef2ec; --muted:#a7b3a6;
+      --line:#2c332c; --accent:#4dff5e; --accent-ink:#4dff5e; --accent-soft:#17301a;
+      --false:#ff8a80; --false-soft:#3a1a17; --undef:#ffcf6b; --undef-soft:#38300f;
+      --unsup:#ffb08a; --unsup-soft:#3a2415; --sup:#4dff5e; --sup-soft:#17301a;
+      --code-bg:#050705; --code-ink:#8dff97;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.65;font-size:17px}
+  main{max-width:1060px;margin:0 auto;padding:0 20px 72px}
+  a{color:var(--accent-ink);text-underline-offset:2px}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  /* header */
+  header{padding:44px 0 8px}
+  .kicker{display:inline-block;background:var(--accent-soft);color:var(--accent-ink);font-size:.88rem;font-weight:600;border-radius:999px;padding:6px 14px;margin:0 0 16px}
+  h1{font-weight:700;letter-spacing:-.02em;font-size:clamp(2rem,5.4vw,3.2rem);line-height:1.12;margin:0 0 18px;max-width:22ch}
+  h1 .eq{color:var(--accent-ink)}
+  .lede{font-size:1.12rem;max-width:68ch;margin:0 0 8px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+  .meta{color:var(--muted);font-size:.92rem;margin:14px 0 0;max-width:72ch}
+  /* scoreboard */
+  .score{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0 6px}
+  .score div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .score b{font-family:"Newsreader",serif;font-size:2.3rem;line-height:1;display:block}
+  .score span{font-size:.85rem;color:var(--muted);display:block;margin-top:6px}
+  .score .s-false b{color:var(--false)} .score .s-undef b{color:var(--undef)}
+  .score .s-unsup b{color:var(--unsup)} .score .s-sup b{color:var(--sup)}
+  @media(max-width:640px){.score{grid-template-columns:repeat(2,1fr)}}
+  /* nav */
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0}
+  nav.toc a{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 15px;font-size:.9rem;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;min-height:40px}
+  nav.toc a:hover{border-color:var(--accent)}
+  section{margin-top:56px}
+  h2{font-weight:700;letter-spacing:-.015em;font-size:clamp(1.5rem,3.6vw,2.05rem);line-height:1.18;margin:0 0 10px}
+  h3{font-size:1.08rem;margin:26px 0 8px}
+  .sec-intro{color:var(--muted);font-size:1.05rem;max-width:70ch;margin:0 0 18px}
+  p{max-width:72ch}
+  ul{max-width:72ch;padding-left:1.25rem}
+  li{margin:7px 0}
+  .verdict-line{background:var(--accent-soft);border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin:20px 0;font-size:1.03rem}
+  .formula{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px 20px;font-family:"IBM Plex Mono",monospace;font-size:.98rem;overflow-wrap:anywhere;margin:16px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card h3{margin-top:0}
+  .card p:last-child{margin-bottom:0}
+  figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  figcaption{color:var(--muted);font-size:.88rem;margin-top:10px}
+  figure svg{width:100%;height:auto;display:block}
+  /* claim list */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .filters button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:9px 16px;font:inherit;font-size:.92rem;cursor:pointer;min-height:42px}
+  .filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .claim{display:grid;grid-template-columns:44px 1fr auto;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 10px;align-items:start}
+  .claim .num{font-family:"IBM Plex Mono",monospace;color:var(--muted);font-size:.95rem;padding-top:2px}
+  .claim h3{margin:0 0 5px;font-size:1.02rem}
+  .claim p{margin:0;color:var(--muted);font-size:.95rem}
+  .claim .src{margin-top:8px;font-size:.85rem;display:flex;flex-wrap:wrap;gap:6px 14px}
+  .claim .src a{padding:4px 0;display:inline-block}
+  .badge{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:6px 11px;white-space:nowrap;text-align:center}
+  .b-false{background:var(--false-soft);color:var(--false)}
+  .b-undef{background:var(--undef-soft);color:var(--undef)}
+  .b-unsup{background:var(--unsup-soft);color:var(--unsup)}
+  .b-sup{background:var(--sup-soft);color:var(--sup)}
+  @media(max-width:620px){
+    .claim{grid-template-columns:34px 1fr}
+    .claim .badge{grid-column:2;justify-self:start}
+  }
+  .hidden{display:none}
+  /* labs */
+  .lab{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0}
+  .lab h3{margin-top:0}
+  .lab .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+  @media(max-width:620px){.lab .controls{grid-template-columns:1fr}}
+  .lab label{font-size:.9rem;color:var(--muted);display:block}
+  .lab label output{font-family:"IBM Plex Mono",monospace;color:var(--ink);font-weight:600}
+  .lab input[type="range"]{width:100%;accent-color:var(--accent);height:36px}
+  .lab input[type="number"],.lab input[type="text"]{width:100%;font:inherit;font-family:"IBM Plex Mono",monospace;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:6px}
+  .matrix{font-family:"IBM Plex Mono",monospace;font-size:1.15rem;text-align:center;line-height:1.9;background:var(--panel2);border-radius:12px;padding:14px 10px}
+  .result{font-family:"IBM Plex Mono",monospace;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:14px 18px;margin-top:14px;font-size:.98rem;overflow-wrap:anywhere}
+  /* test list */
+  ol.tests{list-style:none;padding:0;counter-reset:t;max-width:none}
+  ol.tests li{counter-increment:t;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 18px 15px 58px;position:relative;margin:0 0 10px}
+  ol.tests li::before{content:counter(t);position:absolute;left:16px;top:14px;font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+  .sources{font-size:.93rem}
+  .sources li{margin:9px 0;overflow-wrap:anywhere}
+  footer{margin-top:64px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.92rem}
+  .tag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.75rem;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted);margin-right:6px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="kicker">My assessment · 17 December 2026</p>
+  <h1>Q+ diagram: “Chaos Theory = Quantum Mechanics”</h1>
+  <p class="lede">I find real ingredients in the diagram — π, φ, ψ, light cones, Photo 51, entropy, mod-9 arithmetic, primes, the number 72. I do not find the connections between them established: terms are undefined, several operations are invalid as drawn, and no derivation or falsifiable prediction is supplied. I assess the title identity as false as stated and the bottom equation as not well-formed. I find no derivation of the 3.14 and 4.15 captions from sides/points counting. Several numeric patterns are correct arithmetic, with no stated mapping to a physical quantity.</p>
+  <p class="meta">I assessed the central 1–72 ring chart, the bottom equation, the Time (6936) triangle, the 3.14 triangle, the 4.15 square, the light-cone / Photo 51 panel, the Entropy circle, and the Arrow of time panel. My findings rest on the sources I list at the end and on direct calculation.</p>
+
+  <div class="score" aria-label="Verdict counts across 20 claims">
+    <div class="s-false"><b>2</b><span>False as stated</span></div>
+    <div class="s-undef"><b>6</b><span>Undefined</span></div>
+    <div class="s-unsup"><b>5</b><span>Unsupported</span></div>
+    <div class="s-sup"><b>7</b><span>Supported</span></div>
+  </div>
+  <p class="meta">I assessed 20 claims. I find the 7 supported items are correct arithmetic or established concepts. None is mapped to a physical quantity in the diagram.</p>
+
+  <nav class="toc" aria-label="Sections">
+    <a href="#reply">7 December reply</a>
+    <a href="#claims">Claims</a>
+    <a href="#title">Title claim</a>
+    <a href="#equation">Bottom equation</a>
+    <a href="#pi">3.14 &amp; 4.15</a>
+    <a href="#numbers">6936 &amp; 3-6-9</a>
+    <a href="#ring">72 ring</a>
+    <a href="#cones">Light cones &amp; Photo 51</a>
+    <a href="#entropy">Entropy &amp; time</a>
+    <a href="#tests">Required evidence</a>
+    <a href="#sources">Sources</a>
+  </nav>
+</header>
+
+<section id="reply">
+  <h2>Reply of 7 December 2026</h2>
+  <p class="sec-intro">The reply of 7 December 2026 responds to 47 questions about Q+. I record its positions below and I use them as the baseline for my assessment.</p>
+  <ul>
+    <li><strong>Equation operators undefined.</strong> The ±, C², ≡ and final zero are “under review”, with no formal definition. The reply agrees that under ordinary arithmetic a nonzero consequence cannot satisfy C² = 0.</li>
+    <li><strong>Test counts uncertified.</strong> Counts of 85, 138, 5,106, 27,312, 201,184 and 991,674 are listed. No single historical total can presently be certified. The 991,674 cumulative claim “requires audit”. A clean, reproducible baseline is proposed instead.</li>
+    <li><strong>40 MAT decisions.</strong> No verified register can presently be produced.</li>
+    <li><strong>Quantum.</strong> No hardware execution and no independent validation. The coined quantum walk over ℂ⁷²⊗ℂ³ is a candidate, not a result.</li>
+    <li><strong>Security.</strong> The trusted-host bypass fix is “unverified — security priority” and release-blocking until independently verified.</li>
+    <li><strong>Gallagher.</strong> No integration, partnership or endorsement exists. Proposed target only.</li>
+    <li><strong>2017 source PDF.</strong> Not reopened for the reply. The unmodified source, with a hash, is to be supplied.</li>
+    <li><strong>Independent research.</strong> Part XVI recommends formal authorisation of independent research and experiments, with the original equation preserved and separate interpretations separately versioned. Part XVII is a draft reply welcoming scrutiny and agreeing that test counts require reconciliation.</li>
+  </ul>
+  <div class="verdict-line"><strong>Discrepancy on record.</strong> I note a later statement claiming “well over 1 million individual tests”. That figure exceeds every count the reply lists and is not certified by it. I require the reproducible baseline the reply proposes to resolve it.</div>
+</section>
+
+<section id="claims">
+  <h2>Claim-by-claim verdicts</h2>
+  <p class="sec-intro">I assessed 20 claims. Where I mark “direct analysis”, I calculated the result from the diagram and I set out the working in the sections below.</p>
+  <div class="filters" role="group" aria-label="Filter claims by verdict">
+    <button type="button" data-filter="all" aria-pressed="true">All 20</button>
+    <button type="button" data-filter="false" aria-pressed="false">False · 2</button>
+    <button type="button" data-filter="undef" aria-pressed="false">Undefined · 6</button>
+    <button type="button" data-filter="unsup" aria-pressed="false">Unsupported · 5</button>
+    <button type="button" data-filter="sup" aria-pressed="false">Supported · 7</button>
+  </div>
+  <div id="claimList">
+    <article class="claim" data-cat="false"><span class="num">01</span><div><h3>“Chaos Theory = Quantum Mechanics”</h3><p>False as an identity. Quantum chaos studies <em>signatures</em> of classical chaos in quantum systems; isolated QM evolution is linear and unitary and preserves state distances, so classical Lyapunov chaos cannot occur in it directly.</p><p class="src"><a href="https://seop.illc.uva.nl/entries/chaos/quantum-chaos.html">Stanford Encyclopedia — Quantum Chaos</a><a href="https://arxiv.org/pdf/quant-ph/0412159">arXiv quant-ph/0412159</a></p></div><span class="badge b-false">False</span></article>
+
+    <article class="claim" data-cat="sup"><span class="num">02</span><div><h3>Quantum systems relate to classical chaos in the ħ→0 / correspondence limit</h3><p>Supported background fact, not shown in the diagram. Classical mechanics is the limit of QM as Planck’s constant/action → 0; quantum chaos asks what chaos signatures survive.</p><p class="src"><a href="https://en.wikipedia.org/wiki/Quantum_chaos">Quantum chaos overview</a></p></div><span class="badge b-sup">Supported</span></article>
+
+    <article class="claim" data-cat="undef"><span class="num">03</span><div><h3><span class="mono">a ± b = c²</span></h3><p>a, b, c, their domains/units, and the sign are undefined. As a bare scalar relation it constrains nothing: any a±b ≥ 0 can be written as a square.</p><p class="src"><span>Direct analysis (below)</span></p></div><span class="badge b-undef">Undefined</span></article>
+
+    <article class="claim" data-cat="false"><span class="num">04</span><div><h3>Matrix [[3,6,9],[y,z,x],[1,2,3]] has special (magic / Lo Shu) structure</h3><p>False. Row 1 = 3 × Row 3, so determinant = 0 and rank ≤ 2 for all x, y, z. Row sums 18, y+z+x, 6 share no magic constant. Lo Shu uses 1–9 once each, all lines sum to 15, centre 5.</p><p class="src"><span>Direct calculation (below)</span><a href="https://www.matpic.com/essays/the-magic-squares-are-a-space/">Magic squares / Lo Shu</a></p></div><span class="badge b-false">False</span></article>
+
+    <article class="claim" data-cat="undef"><span class="num">05</span><div><h3>Adding a matrix containing φ, π, ψ, ∞, ⊙ to the 3×3 matrix</h3><p>Undefined. Matrix addition requires equal dimensions and entries in a common field. ∞ is not a real/complex number (∞−∞ and 0·∞ are undefined); ψ and ⊙ are not numbers as used.</p><p class="src"><a href="https://www.evanalysis.net/en/notes/math1030/matrix-algebra/matrix-addition-scalar-multiplication">Matrix addition rules</a><a href="https://en.wikipedia.org/wiki/Extended_real_line">Extended reals</a></p></div><span class="badge b-undef">Undefined</span></article>
+
+    <article class="claim" data-cat="undef"><span class="num">06</span><div><h3>“= 0 |σ|” as the value of the equation</h3><p>Undefined. σ has multiple standard meanings (standard deviation, Stefan–Boltzmann constant, stress, conductivity, Pauli matrices). “0 |σ|” parses as 0·|σ| = 0, or a norm. Neither is defined. The chain is also type-mismatched: scalar = matrix = scalar.</p><p class="src"><a href="https://rsquarel7.com/blogs/news/symbols-of-science">Symbols of science</a></p></div><span class="badge b-undef">Undefined</span></article>
+
+    <article class="claim" data-cat="sup"><span class="num">07</span><div><h3>φ, π are real constants (≈1.618, ≈3.14159); ψ denotes a wavefunction</h3><p>Supported as isolated facts: φ = (1+√5)/2, π = C/d ≈ 3.14159, ψ is the standard wavefunction symbol. Placing them in a matrix asserts no defined relation.</p><p class="src"><a href="https://rsquarel7.com/blogs/news/symbols-of-science">Symbols of science</a><a href="https://en.wikipedia.org/wiki/Pi">Pi</a></p></div><span class="badge b-sup">Supported</span></article>
+
+    <article class="claim" data-cat="unsup"><span class="num">08</span><div><h3>“3 sides / 4+ points = 3.14”</h3><p>Unsupported as a derivation. 3/4 = 0.75. π is circumference/diameter and is irrational/transcendental, so no ratio of small integers equals it. Polygon methods bound π via perimeters (triangle: 2.598 &lt; π &lt; 5.196), converging only as sides → ∞. 3.14 is π rounded to 2 decimal places.</p><p class="src"><a href="https://arxiv.org/pdf/2008.07995">Archimedes and π (arXiv)</a><a href="https://en.wikipedia.org/wiki/Pi">Pi</a></p></div><span class="badge b-unsup">Unsupported</span></article>
+
+    <article class="claim" data-cat="unsup"><span class="num">09</span><div><h3>“4 sides / 5+ points = 4.15”</h3><p>Unsupported. No standard constant 4.15 arises from a square. Square polygon bounds are 2√2 ≈ 2.828 &lt; π &lt; 4; the square’s isoperimetric constant P²/4A is exactly 4. No operation on (4, 5) yielding 4.15 is stated.</p><p class="src"><a href="https://calculatorlib.com/pi-inscribed-circumscribed-polygon-calculator">Polygon π bounds</a><span>Direct analysis (below)</span></p></div><span class="badge b-unsup">Unsupported</span></article>
+
+    <article class="claim" data-cat="undef"><span class="num">10</span><div><h3>“Time (6936)” triangle (2/9, 3/3, 1/6/4+, centre t)</h3><p>Undefined. 6936 = 2³·3·17², digit sum 24. No established significance as a time constant. The vertices and “t” have no units, definition, or equation.</p><p class="src"><a href="https://www.aboutnumber.com/6936">Number 6936</a></p></div><span class="badge b-undef">Undefined</span></article>
+
+    <article class="claim" data-cat="sup"><span class="num">11</span><div><h3>3, 6, 9 pattern / digital roots</h3><p>Supported arithmetic; unsupported physics. Digital root = n mod 9; multiples of 3 have roots in {3,6,9}; doubling mod 9 cycles 1,2,4,8,7,5. This is a base-10 fact (10 ≡ 1 mod 9), not evidence about energy or the universe. The “Tesla 3-6-9” quote is apocryphal; vortex-physics claims have no published controlled evidence.</p><p class="src"><a href="https://www.gemater.com/docs/3-6-9-pattern">The 3·6·9 pattern</a><a href="https://369rabbithole.com/vortex-math/is-it-real/">Is vortex math real?</a></p></div><span class="badge b-sup">Supported arithmetic</span></article>
+
+    <article class="claim" data-cat="sup"><span class="num">12</span><div><h3>999²</h3><p>Supported arithmetic; no shown significance. 999² = 998001, digital root 9 — a consequence of (1000−1)² and mod-9 arithmetic. No physical quantity is identified with it.</p><p class="src"><a href="https://numbermath.com/number/999">Number 999</a></p></div><span class="badge b-sup">Supported arithmetic</span></article>
+
+    <article class="claim" data-cat="sup"><span class="num">13</span><div><h3>“1, 5, 9, 15, 21” with “A, E, I, O, U”</h3><p>Supported as alphabet positions; unsupported as physics. The numbers are exactly the vowel positions. No rule maps letters/positions to states, energies, or times. Differences are 4, 4, 6, 6 — not an arithmetic progression.</p><p class="src"><span>Direct analysis (below)</span></p></div><span class="badge b-sup">Real correspondence</span></article>
+
+    <article class="claim" data-cat="undef"><span class="num">14</span><div><h3>“3, 6, 9, 9, 9” sequence</h3><p>Undefined. No generating rule is stated. It is not the multiples-of-3 digital-root cycle (3,6,9,3,6,9…) and not a named standard sequence as presented.</p><p class="src"><span>Direct analysis (below)</span></p></div><span class="badge b-undef">Undefined</span></article>
+
+    <article class="claim" data-cat="undef"><span class="num">15</span><div><h3>“States (1-72+)”, “Partitions (1-12)”, “Primes” ring chart</h3><p>Undefined, with real background facts. 72 = 2³·3² has 12 divisors; E₆ has 72 roots; integer partitions and prime wheels (mod 6 residues ±1) are established. The chart defines no state space, Hamiltonian, partition rule, or prime-marking rule, and matches no identified mathematical object.</p><p class="src"><a href="https://en.wikipedia.org/wiki/72_(number)">72 (number)</a><a href="https://iopscience.iop.org/article/10.1088/1742-6596/128/1/012061/pdf">E₆ roots</a><a href="https://en.wikipedia.org/wiki/Partition_function_(number_theory)">Integer partitions</a><a href="https://notes.camadkins.com/cs/dsa/prime-numbers-algorithms">Prime wheels</a></p></div><span class="badge b-undef">Undefined</span></article>
+
+    <article class="claim" data-cat="sup"><span class="num">16</span><div><h3>Light cones: past / present / future around an event</h3><p>Partly supported. A light cone is the null surface s² = c²t²−x²−y²−z² = 0 through an event, bounding its causal future and past; “elsewhere” is spacelike-separated. Two apex-to-apex triangles are a fair 2-D sketch.</p><p class="src"><a href="https://en.wikipedia.org/wiki/Light_cone">Light cone</a></p></div><span class="badge b-sup">Partly supported</span></article>
+
+    <article class="claim" data-cat="unsup"><span class="num">17</span><div><h3>“Photo 51 (Search)” connected to light cones / the triangle panel</h3><p>Unsupported. Photo 51 is Franklin &amp; Gosling’s May 1952 X-ray diffraction image of B-form DNA (cross pattern → helix, 34 Å pitch, 3.4 Å rise). The resemblance to a cone cross-section is visual only; diffraction geometry and relativistic causal structure share no equation or mechanism.</p><p class="src"><a href="https://www.cell.com/cell/fulltext/S0092-8674(20)30936-3">Franklin &amp; Photo 51 (Cell)</a></p></div><span class="badge b-unsup">Unsupported</span></article>
+
+    <article class="claim" data-cat="unsup"><span class="num">18</span><div><h3>Entropy circle: axes 10/4/7/1, rotations −3/+3, “1-7 tangent line (Space)”, “4-10 narrative line (Time)”</h3><p>Unsupported / undefined. Entropy is S = k<sub>B</sub> ln W (equivalently dS = δQ<sub>rev</sub>/T), a state function in J/K. No standard theory assigns it axes 1, 4, 7, 10, ±3 rotations, or “tangent/narrative” lines. Those are not terms of thermodynamics or relativity as used.</p><p class="src"><a href="https://chem.libretexts.org/Courses/University_of_Arkansas_Little_Rock/Chem_1403:_General_Chemistry_2/Text/18:_Entropy_and_Free_Energy/18.02:_Dispersal_of_Energy-_Entropy">Second law &amp; entropy</a></p></div><span class="badge b-unsup">Unsupported</span></article>
+
+    <article class="claim" data-cat="sup"><span class="num">19</span><div><h3>“The Arrow of time” from entropy increase</h3><p>Supported as a concept; not derived in the diagram. Total entropy of an isolated system never decreases (ΔS ≥ 0), giving time’s direction despite time-reversible microscopic laws. The diagram states no system, microstate count, or ΔS calculation.</p><p class="src"><a href="https://chem.libretexts.org/Courses/University_of_Arkansas_Little_Rock/Chem_1403:_General_Chemistry_2/Text/18:_Entropy_and_Free_Energy/18.02:_Dispersal_of_Energy-_Entropy">Second law &amp; entropy</a><a href="https://physics.wyattau.com/course/f5-the-second-law/">Entropy &amp; arrow of time</a></p></div><span class="badge b-sup">Supported concept</span></article>
+
+    <article class="claim" data-cat="unsup"><span class="num">20</span><div><h3>The diagram as a scientific theory</h3><p>Unsupported. Defined terms, derivations, units, error tolerances, and a falsifiable prediction are absent. By Popper’s criterion, a theory must forbid some conceivable observation and survive risky tests. The evidence list at the end states the requirements.</p><p class="src"><a href="https://people.math.harvard.edu/archive/NatureEvidence_2012/r05.pdf">Popper — Science as Falsification</a></p></div><span class="badge b-unsup">Unsupported</span></article>
+  </div>
+</section>
+
+<section id="title">
+  <h2>Title claim: “Chaos Theory = Quantum Mechanics”</h2>
+  <p class="sec-intro">I assess this as false as an identity. The established relationship is a separate research field: quantum chaos.</p>
+  <ul>
+    <li><strong>Classical chaos</strong> is defined for deterministic trajectories in phase space: nearby trajectories separate exponentially, ‖δz(t)‖ ~ ‖δz(0)‖e<sup>λt</sup> with maximal Lyapunov exponent λ &gt; 0 (sensitive dependence on initial conditions), plus mixing and dense periodic orbits.</li>
+    <li><strong>Quantum mechanics</strong> evolves state vectors by the linear Schrödinger equation iħ ∂|ψ⟩/∂t = Ĥ|ψ⟩. Evolution is unitary, so inner products are preserved exactly: ⟨ψ(t)|φ(t)⟩ = ⟨ψ(0)|φ(0)⟩. Two states that start close remain exactly as close in Hilbert-space distance. The Stanford Encyclopedia’s quantum-chaos entry states that since Schrödinger’s equation is linear, quantum states starting close “remain just as close… there’s no separation (exponential or otherwise) between quantum states under Schrödinger evolution,” and global Lyapunov exponents cannot be defined in QM. A 2004 arXiv analysis likewise states “there can be no chaos in the dynamics of isolated or closed quantum systems, a result which follows primarily from the linearity of the Schrödinger equation.”</li>
+    <li><strong>Quantum chaos</strong> (Berry’s “quantum chaology”) is not chaos inside QM in the classical sense. It studies signatures of classical chaos in quantum spectra and eigenfunctions of systems whose classical counterparts are chaotic: Wigner–Dyson level repulsion / random-matrix statistics vs Poisson statistics for integrable systems, Gutzwiller’s trace formula relating quantum spectra to classical periodic orbits, quantum ergodicity and scarring.</li>
+    <li>The bridge is the <strong>correspondence principle</strong>: classical mechanics is recovered as the limit of QM when action ≫ ħ (formally ħ→0). For chaotic systems the limit is delicate: agreement between quantum and classical expectation values holds only up to the Ehrenfest (logarithmic) time unless decoherence intervenes. Habib, Shizume &amp; Zurek showed decoherence — environmental suppression of interference in the Wigner distribution — can produce a smooth quantum-to-classical transition in nonlinear systems.</li>
+    <li><strong>Bohmian mechanics</strong> restores trajectories, but they are generically non-classical: Matzkin’s square-billiard study found Bohmian trajectories follow probability-flow streamlines and do not tend to classical billiard trajectories for closed systems.</li>
+  </ul>
+  <div class="verdict-line"><strong>My conclusion.</strong> QM’s linearity forbids literal classical chaos. Quantum chaos is the discipline of reconciling that fact with the correspondence principle. I require a statement of the objects claimed equal — state spaces, equations of motion, or predictions — before I can assess an equality claim further. The diagram contains no such statement.</div>
+</section>
+
+<section id="equation">
+  <h2>Bottom equation</h2>
+  <p class="sec-intro">The 7 December reply records the core operators in this equation as under review, with no formal definition. I set out the specific defects as follows.</p>
+  <div class="formula">a ± b = c² ≡ [[3,6,9],[y,z,x],[1,2,3]] + [matrix with φ, π, ψ, ∞, ⊙] = 0 |σ|</div>
+  <h3>1 · a ± b = c²</h3>
+  <p>With a, b, c undefined, “±” denotes two cases (a+b and a−b) and must be resolved. If a, b, c are real, c² ≥ 0 forces a±b ≥ 0. The expression is not Pythagoras (a²+b²=c²) and not Einstein (E=mc²). No values or units are given, so nothing is predicted. I require definitions and domains (e.g. a, b, c ∈ ℝ), units, a specified sign, and a stated unknown for a well-formed version.</p>
+  <h3>2 · The 3×3 matrix</h3>
+  <p>Row 1 is exactly 3 × Row 3 (3·1, 3·2, 3·3). The rows are linearly dependent, <strong>det M = 0 identically</strong> — 3(3z−2x) − 6(3y−x) + 9(2y−z) = 9z−6x−18y+6x+18y−9z = 0 — and <strong>rank M ≤ 2</strong> (rank 2 unless (y,z,x) is also a multiple of (1,2,3), in which case rank 1). M has no inverse. Its null space contains (1,−2,1)ᵀ, since 3−12+9=0 and 1−4+3=0.</p>
+  <p>M is <strong>not a magic square</strong>. A 3×3 magic square has all rows, columns and diagonals summing to one constant; the normal Lo Shu uses 1–9 once each, every line sums to 15, centre 5. Here row sums are 18, x+y+z, and 6, which cannot share a constant; 3 appears twice; the centre is the undefined z. The only structure present is the arithmetic-progression pattern 1, 2, 3 scaled by 3 — the linear dependence above.</p>
+
+  <div class="lab" aria-label="Interactive determinant check">
+    <h3>Check: determinant</h3>
+    <p>Row 1 is exactly 3 × row 3. I calculate the determinant as 0 for every value of the middle row.</p>
+    <div class="matrix" id="matrixView">⎡ 3&nbsp;&nbsp;6&nbsp;&nbsp;9 ⎤<br>⎢ y&nbsp;&nbsp;z&nbsp;&nbsp;x ⎥<br>⎣ 1&nbsp;&nbsp;2&nbsp;&nbsp;3 ⎦</div>
+    <div class="controls">
+      <label>y = <output id="yOut">4</output><input type="range" id="yIn" min="-9" max="9" step="1" value="4"></label>
+      <label>z = <output id="zOut">5</output><input type="range" id="zIn" min="-9" max="9" step="1" value="5"></label>
+      <label>x = <output id="xOut">6</output><input type="range" id="xIn" min="-9" max="9" step="1" value="6"></label>
+    </div>
+    <div class="result" id="detResult">det M = 0</div>
+  </div>
+
+  <h3>3 · Addition of the second matrix</h3>
+  <p>Matrix addition is defined entrywise for two matrices of the <em>same size</em> with entries in a <em>common field</em>: [A+B]<sub>ij</sub> = a<sub>ij</sub> + b<sub>ij</sub>. It is undefined otherwise. Addition to the 3×3 matrix requires the second matrix to be 3×3 as well. Its entries are not field elements as used: φ ≈ 1.618 and π ≈ 3.14159 are real numbers; ψ standardly denotes a <em>wavefunction</em> (a function/vector, not a scalar entry unless a specific value ψ(x,t) is meant); ∞ is not a real or complex number — in the extended reals arithmetic is partial, with ∞−∞ and 0·∞ undefined; the circled-dot ⊙ has no standard scalar meaning in this position (elsewhere: Hadamard product, composition, solar symbol; none declared). Even with scalar entries, each entry requires a stated quantity and units.</p>
+  <h3>4 · “= 0 |σ|”</h3>
+  <p>Scalar (c²) ≡ matrix (sum) = scalar (0 |σ|). A scalar cannot equal a 3×3 matrix without a declared convention (scalar matrix c²I, determinant, trace). σ is ambiguous: standard deviation, Stefan–Boltzmann constant σ ≈ 5.670×10⁻⁸ W·m⁻²·K⁻⁴, electrical conductivity, stress, Pauli matrices, or (capital Σ) summation. “|σ|” indicates an absolute value or norm; “0 |σ|” then reads as 0·|σ| = 0, asserting the matrix sum is zero. That is contradicted by the entries 3, 6, 9, 1, 2, 3 unless the second matrix cancels them entrywise, which φ, π, ∞ cannot do. No standard combined meaning exists for these symbols assembled this way.</p>
+  <div class="verdict-line"><strong>My requirements for a well-formed equation:</strong> (i) every symbol defined — type, domain, units; (ii) ∞ replaced by a finite quantity or a stated limit; (iii) ψ given a specific scalar meaning or removed; (iv) both matrices the same size over one field; (v) consistent types across the equals signs (e.g. det(M+N) = … or M+N = c²I); (vi) σ and the bars defined; (vii) arithmetic shown. None is present. I assess the equation as <strong>undefined</strong>, not merely false.</div>
+</section>
+
+<section id="pi">
+  <h2>3.14 and 4.15 captions</h2>
+  <ul>
+    <li>π is defined as circumference/diameter, π = C/d ≈ 3.14159, constant for all circles, irrational and transcendental. It cannot <em>equal</em> any ratio of integers, including any sides/points ratio. “3.14” is π rounded to two decimal places (error ≈ 0.00159).</li>
+    <li>The polygon route to π is Archimedes’: inscribe and circumscribe regular n-gons; perimeters divided by diameter bound π; the bounds converge as n → ∞. Archimedes reached 96 sides for 3.1408 &lt; π &lt; 3.1429. For the polygons drawn: an equilateral triangle gives bounds 3√3/2 ≈ 2.598 &lt; π &lt; 3√3 ≈ 5.196 — neither bound is 3.14, and “3 sides, 4 points” (3 vertices + centre) enters none of these formulas. A square gives 2√2 ≈ 2.828 &lt; π &lt; 4. The square’s isoperimetric constant P²/(4A) is exactly 4, not 4.15.</li>
+    <li>Arithmetically: 3/4 = 0.75 and 4/5 = 0.8; 3+4 = 7, 4+5 = 9. No stated operation on (3,4) yields 3.14 or on (4,5) yields 4.15. “3.14” beside a 3-sided, 4-point figure concatenates “3” with the digits of π, and “4.15” similarly. Concatenation is not an operation that produces a geometric constant, and it fails its own pattern: 4 sides / 5 points concatenated naively gives 4.5, not 4.15.</li>
+  </ul>
+  <div class="lab" aria-label="Interactive polygon bounds for pi">
+    <h3>Check: polygon bounds for π</h3>
+    <p>Inscribed perimeter ÷ diameter &lt; π &lt; circumscribed perimeter ÷ diameter. At 3 sides the bounds are 2.598 and 5.196. The bounds close only as sides → ∞ (Archimedes: 96 sides).</p>
+    <label style="font-size:.9rem;color:var(--muted)">Sides n = <output id="nOut">3</output>
+      <input type="range" id="nIn" min="3" max="96" step="1" value="3" style="width:100%;accent-color:var(--accent);height:36px">
+    </label>
+    <div class="result" id="piResult"></div>
+  </div>
+  <div class="verdict-line"><strong>My conclusion.</strong> 3.14 is a correct rounding of π. I find it is not derived by the caption. I know of no derivation of π, and no standard constant 4.15, from sides/points counts.</div>
+</section>
+
+<section id="numbers">
+  <h2>6936, 999², and 3-6-9</h2>
+  <p class="sec-intro">I find real arithmetic in this panel. I do not find support for the physical interpretation attached to it.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Mod-9 / digital roots</h3>
+      <p>In base 10, 10 ≡ 1 (mod 9), so a number’s digital root equals n mod 9 (with 9 standing for 0); this underlies casting out nines. A digital root lies in {3,6,9} iff the number is divisible by 3. Repeated doubling mod 9 cycles 1→2→4→8→7→5→1 and never reaches 3, 6, 9. Multiples of 3 cycle 3→6→9→3…</p>
+      <p>This is a theorem about base-10 notation (in base b, the analogous role is played by b−1), not about energy, coils, or cosmology. The arithmetic is correct but base-dependent. The Tesla 3-6-9 quotation is apocryphal (absent from Tesla’s patents, lectures and <em>My Inventions</em>). Rodin’s 2010 paper conceded that no scientifically disciplined, quantitative, controlled studies of the claimed physical effects had been published.</p>
+    </div>
+    <div class="card">
+      <h3>999² and 6936</h3>
+      <p><strong>999² = (1000−1)² = 998001</strong>; digit sum 27 → digital root 9; 999 = 3³·37. Any multiple of 9 squared is a multiple of 81 with digital root 9. No physical conclusion follows without a measured quantity equal to 998001, with units.</p>
+      <p><strong>6936 = 2³·3·17²</strong>, digit sum 24 (digital root 6), an abundant Harshad number with 24 divisors. I found no established meaning for it. As “Time (6936)” it has no units (seconds, years, period, frequency), no derivation from the triangle’s vertices (2/9, 3/3, 1/6/4+ are undefined expressions; “1/6/4+” has no standard parse), and no comparison to a measured time interval. Its digits are 6, 9, 3, 6 — the 3-6-9 set with 6 repeated, a pattern mod-9 arithmetic generates automatically for multiples of 3.</p>
+    </div>
+    <div class="card">
+      <h3>1, 5, 9, 15, 21 and A, E, I, O, U</h3>
+      <p>These are exactly the alphabet positions of the vowels: A=1, E=5, I=9, O=15, U=21. A genuine, checkable correspondence. The differences (4, 4, 6, 6) show it is not an arithmetic progression. It is determined by English orthography — the placement of consonants between vowels — a historical accident of one alphabet. I require a rule mapping letter positions to physical states, with units and a testable consequence, for scientific use. No such rule is stated.</p>
+    </div>
+    <div class="card">
+      <h3>3, 6, 9, 9, 9</h3>
+      <p>No generating rule is stated. It is not the digital-root cycle of multiples of 3 (3,6,9,3,6,9…), nor of powers of 3 (3,9,9,9,… mod 9 after the first), nor of 3n for n=1..5 (3,6,9,12,15). Without a rule, any continuation is possible and nothing is predicted.</p>
+    </div>
+  </div>
+  <div class="lab" aria-label="Interactive digital root check">
+    <h3>Check: digital roots</h3>
+    <p>The digital root of any whole number is n mod 9 (9 for multiples of 9). Base-10 arithmetic alone produces this result.</p>
+    <label>Number<input type="text" id="drIn" inputmode="numeric" value="6936" autocomplete="off"></label>
+    <div class="result" id="drResult"></div>
+  </div>
+</section>
+
+<section id="ring">
+  <h2>72 ring chart</h2>
+  <p class="sec-intro">I note real background facts that could ground a 72/12 structure. The chart invokes none of them explicitly.</p>
+  <ul>
+    <li><strong>72 = 2³·3²</strong> has exactly 12 divisors (1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72). Since 60 also has 12, 72 is <em>largely</em> composite rather than highly composite in the strict sense. It is pronic (8·9), abundant, the smallest Achilles number, has Euler totient 24, is the central angle of a regular pentagon (72°), and matches the approximate precession rate of 1° per 72 years.</li>
+    <li>The exceptional Lie algebra <strong>E₆ has 72 nonzero roots</strong> (dimension 78 = 72 + rank 6), and E₆ appears in grand-unified model building. A chart built on E₆ would show roots as vectors with inner products/Dynkin structure, not letters a–z/A–Z with superscripts.</li>
+    <li><strong>“Partitions”</strong> has two established meanings, neither matching “Partitions (1-12)” as drawn: (i) integer partitions — writing n as a sum of positive integers, counted by p(n) with generating function ∏(1−x<sup>k</sup>)⁻¹; (ii) the statistical-mechanics partition function Z = Σ e<sup>−βE<sub>i</sub></sup>, central to entropy. The chart states neither a number being partitioned nor a Boltzmann sum.</li>
+    <li><strong>Primes</strong> have wheel structure: every prime p &gt; 3 satisfies p ≡ ±1 (mod 6), and mod-30 (or larger) wheels underlie prime sieves. A ring chart can display residues mod m with primes marked — a modular wheel. The Q+ chart numbers rings 1–72, fills them with letters (a–z, A–Z = 52 symbols) and superscript digits, and labels the whole “States (1-72+)”, “Partitions (1-12)”, “Primes” without stating the modulus, the prime-marking rule, the definition of a “state” (quantum state, with what Hamiltonian/energies), or the partition counting rule. 72 = 6 × 12 fits a mod-6 wheel with 12 spokes, but the diagram does not state this.</li>
+  </ul>
+  <div class="verdict-line"><strong>My conclusion.</strong> 72 and 12 are mathematically rich numbers, attachable post hoc to many structures. As presented, I assess the chart as <strong>undefined</strong>: it corresponds to no identified object (modular wheel, root system, state space) because the defining rules are absent.</div>
+</section>
+
+<section id="cones">
+  <h2>Light cones and Photo 51</h2>
+  <div class="grid2">
+    <figure>
+      <svg viewBox="0 0 320 240" role="img" aria-label="Schematic light cone: future cone above an event, past cone below, elsewhere to the sides">
+        <line x1="160" y1="12" x2="160" y2="228" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="20" y1="120" x2="300" y2="120" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>
+        <polygon points="160,120 70,30 250,30" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <polygon points="160,120 70,210 250,210" fill="var(--panel2)" stroke="var(--muted)" stroke-width="1.5"/>
+        <circle cx="160" cy="120" r="4.5" fill="var(--ink)"/>
+        <text x="160" y="24" text-anchor="middle" font-size="13" fill="var(--ink)" font-family="IBM Plex Sans,sans-serif">Future</text>
+        <text x="160" y="228" text-anchor="middle" font-size="13" fill="var(--ink)" font-family="IBM Plex Sans,sans-serif">Past</text>
+        <text x="176" y="114" font-size="12" fill="var(--ink)" font-family="IBM Plex Sans,sans-serif">event (present)</text>
+        <text x="34" y="112" font-size="12" fill="var(--muted)" font-family="IBM Plex Sans,sans-serif">elsewhere</text>
+        <text x="238" y="112" font-size="12" fill="var(--muted)" font-family="IBM Plex Sans,sans-serif">elsewhere</text>
+        <text x="168" y="44" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono,monospace">ct</text>
+        <text x="288" y="140" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono,monospace">x</text>
+      </svg>
+      <figcaption>Null surface s² = c²t²−x²−y²−z² = 0, cone edges at 45° in every inertial frame. The panel’s two apex-to-apex triangles are a recognisable 2-D sketch — <strong>partly supported</strong> as a schematic.</figcaption>
+    </figure>
+    <div class="card">
+      <h3>Photo 51</h3>
+      <p>Photograph 51 is the X-ray fibre-diffraction image of B-form DNA recorded by Rosalind Franklin and Raymond Gosling in <strong>May 1952</strong>. Its cross-shaped pattern of reflections revealed the helical geometry of DNA — pitch ≈ 34 Å, base-pair rise ≈ 3.4 Å, phosphate backbone outside — and, with Franklin’s measurements, enabled the Watson–Crick double-helix model.</p>
+      <p><strong>I find no established connection to light cones.</strong> The X in Photo 51 arises from diffraction by a helical lattice (Bessel-function layer lines). The X in a light-cone diagram arises from the two null directions ct = ±x. The shared feature is a visual motif — crossing diagonals. The equations, scales (ångströms vs spacetime intervals), and theories (molecular structure vs causal structure) differ. “(Search)” beside Photo 51 specifies no search procedure, dataset, or criterion. I find no mapping (e.g. layer-line spacing ↔ cone angle) proposed or tested.</p>
+      <p><span class="tag">Light-cone sketch</span> partly supported &nbsp;<span class="tag">Photo 51 link</span> unsupported</p>
+    </div>
+  </div>
+  <p>In special relativity, the light cone of an event is the set of events reachable by light signals. It partitions spacetime into the causal future (on/inside the future cone), causal past, and the spacelike “elsewhere” that can neither influence nor be influenced by the event. A full treatment draws the “elsewhere” region and notes that the cone is a 3-D sphere expanding in time — a 4-D cone.</p>
+</section>
+
+<section id="entropy">
+  <h2>Entropy circle and arrow of time</h2>
+  <div class="formula">S = k_B ln W &nbsp;&nbsp;·&nbsp;&nbsp; dS = δQ_rev / T &nbsp;&nbsp;·&nbsp;&nbsp; ΔS_total ≥ 0 (isolated system)</div>
+  <p><strong>Established definitions.</strong> Thermodynamically dS = δQ<sub>rev</sub>/T; statistically S = k<sub>B</sub> ln W, where W is the number of microstates compatible with the macrostate (k<sub>B</sub> = 1.381×10⁻²³ J/K). The second law: total entropy of an isolated system never decreases, with equality only for reversible processes. The <strong>arrow of time</strong> is the observed direction of this increase: microscopic laws (Newton, Schrödinger) are time-reversal symmetric, but macrostates evolve toward overwhelmingly more probable, higher-W configurations. The low-entropy past is traced to the early universe’s special initial condition.</p>
+  <p><strong>The diagram’s additions have no basis in that theory.</strong> Entropy is a scalar state function (units J/K), not a circle with axes labelled 10 (top), 4 (bottom), 7 (left), 1 (right). Rotations in physics are elements of SO(3)/SU(2) or angular displacements with units and axes; “−3” and “+3” with no units (degrees, radians, turns, mod-9 steps) define nothing. A “tangent line” in geometry touches a curve at one point with matching slope; “1-7 is the tangent line (Space)” assigns no curve, point, or slope, and space in relativity is not a single line but (locally) a spacelike hypersurface. “Narrative line (Time)” is not a term of physics. The axis numbers (1, 7 horizontal; 4, 10 vertical) differ by 6 and 6, and the ±3 labels echo the 3-6-9 motif. No equation connects them to W, T, Q, or any measured entropy change.</p>
+  <p>The bottom-right “Arrow of time” panel (circle with chords, “(999²)”, the three lists) states no system, no microstate count, and no ΔS. The concept it names is established. The panel does not derive or quantify it.</p>
+  <div class="verdict-line"><strong>My conclusion.</strong> I accept entropy and the arrow of time as supported concepts. I assess every specific feature of the entropy circle — ±3 rotations, axis labels, tangent/narrative lines — as <strong>unsupported/undefined</strong>.</div>
+</section>
+
+<section id="tests">
+  <h2>Required evidence</h2>
+  <p class="sec-intro">I distinguish a scientific diagram from a numerological one by discipline, not subject matter:</p>
+  <div class="grid2">
+    <div class="card"><h3>Form</h3>
+      <ul>
+        <li><strong>Defined terms</strong> — every symbol has a type, domain and (in physics) units; every word (“state”, “partition”, “time”) is defined before use.</li>
+        <li><strong>Valid operations</strong> — applied only where defined: matrix sizes match, no arithmetic on ∞ as a number, types balance across “=”.</li>
+        <li><strong>Derivations</strong> — each claimed equality derived step-by-step from stated premises, or cited to a derivation.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Testing</h3>
+      <ul>
+        <li><strong>Falsifiability</strong> — following Popper, a scientific theory “is a prohibition: it forbids certain things to happen”; a theory “which is not refutable by any conceivable event is nonscientific,” and confirmations count only as results of <em>risky</em> predictions. Numerology reverses this: patterns are noticed post hoc, the counting rule is adjusted until a familiar constant (3.14, 9, 72) appears, and no conceivable observation counts against the scheme.</li>
+        <li><strong>Quantitative contact</strong> — numbers compared with measurements, with uncertainties; reduction to known results in known limits (ħ→0 correspondence, large-n polygon limit for π, S = k<sub>B</sub> ln W).</li>
+        <li><strong>Reproducibility</strong> — data, code, or worked examples allowing independent recomputation of every number.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Evidence list</h3>
+  <p>These are the exact items I require to upgrade any claim above. Several are already agreed in principle in the 7 December reply.</p>
+  <ol class="tests">
+    <li>A symbol glossary: definition, type (scalar/vector/matrix/function), domain, and units for a, b, c, x, y, z, φ, π, ψ, ∞, ⊙, σ, t, and every label (States, Partitions, Primes, narrative line, etc.).</li>
+    <li>A corrected bottom equation: matching matrix dimensions, finite entries (or explicit limits replacing ∞), declared meanings for ψ and ⊙, and a worked evaluation showing both sides equal — including acknowledgement that det[[3,6,9],[y,z,x],[1,2,3]] = 0, or a revised matrix with determinant/rank computed.</li>
+    <li>For “Chaos = QM”: a statement of the objects claimed equal (equations, state spaces, observable predictions), plus a derivation or numerical experiment (named system, Hamiltonian, initial conditions) showing Lyapunov-type divergence in quantum evolution that survives the unitarity argument — or restatement as the standard quantum-chaos claim with a specific spectral statistic computed.</li>
+    <li>For 3.14: a derivation from the triangle’s geometry (side lengths, circle radius, perimeter/diameter computation) yielding 3.14 with an error bound, in the Archimedean style. For 4.15: the same for the square, plus identification of 4.15 (named constant or measured ratio) and the reason the computed value should equal it.</li>
+    <li>For 6936: units, a derivation from the triangle’s vertices (with “2/9”, “3/3”, “1/6/4+” parsed as defined expressions), and a comparison to a measured time interval/period with uncertainty.</li>
+    <li>For the ring chart: the modulus and layout rule, the prime-marking rule (reproducible for 1–200, checkable against a prime table), definitions of “state” and of the 12 partitions, and one worked consequence — a predicted prime gap, energy level, or count — that could fail.</li>
+    <li>For Photo 51 / light cones: an explicit mathematical mapping (e.g. a formula relating diffraction layer-line spacing to a cone angle or interval) with numbers on both sides, or removal of the claimed connection.</li>
+    <li>For entropy: a named system, its microstate count W (or Q and T), a computed ΔS in J/K, definitions with units for the ±3 rotations and the 1-7 / 4-10 lines, and a statement of the observation that would violate the panel’s claim.</li>
+    <li>For the lists (vowels, 1-5-9-15-21, 3-6-9-9-9, 999²): the generating rule for each sequence, the physical quantity each term denotes, and at least one prediction (next term, or a measured value) stated in advance.</li>
+    <li>A falsification statement for the whole framework: one concrete, conceivable experimental or computational result, agreed in advance to refute Q+, stated before the test is run.</li>
+    <li>A reproducibility package: worked numerical examples (or code) for every number on the diagram, yielding identical values from the stated rules alone.</li>
+    <li>Limit checks: reproduction of (a) π from polygons as sides → ∞, (b) classical chaos statistics from QM as ħ→0 for one named system, and (c) ΔS ≥ 0 for one named irreversible process.</li>
+  </ol>
+  <div class="verdict-line"><strong>My overall verdict.</strong> Until items of this kind are supplied, I assess the diagram as a collage of real constants and concepts joined by undefined operations — assessable as artwork or as a mnemonic for associations, not as a scientific claim. It makes no falsifiable prediction.</div>
+
+  <h3>Not verified</h3>
+  <ul>
+    <li>I will revise my “undefined” verdicts if definitions exist elsewhere.</li>
+    <li>I found no authoritative source giving 6936, 4.15, or the sequence 3,6,9,9,9 established mathematical or physical significance. I report absence of a source as “unsupported”, not as proof that no source exists.</li>
+  </ul>
+</section>
+
+<section id="sources">
+  <h2>Sources</h2>
+  <p class="sec-intro">These are the sources I relied on, 17 December 2026. My direct calculations (determinant and rank, polygon bounds, vowel positions, sequence differences) come from the diagram itself and require no external source.</p>
+  <ul class="sources">
+    <li>Quantum chaos overview — <a href="https://en.wikipedia.org/wiki/Quantum_chaos">en.wikipedia.org/wiki/Quantum_chaos</a></li>
+    <li>Quantum chaos, Stanford Encyclopedia of Philosophy — <a href="https://seop.illc.uva.nl/entries/chaos/quantum-chaos.html">seop.illc.uva.nl/entries/chaos/quantum-chaos.html</a></li>
+    <li>Different Facets of Chaos in Quantum Mechanics (arXiv) — <a href="https://arxiv.org/pdf/chao-dyn/9906012">arxiv.org/pdf/chao-dyn/9906012</a></li>
+    <li>The Quantum Emergence of Chaos (arXiv) — <a href="https://arxiv.org/pdf/quant-ph/0412159">arxiv.org/pdf/quant-ph/0412159</a></li>
+    <li>Bohmian mechanics and classical limit, square billiard (arXiv) — <a href="https://arxiv.org/pdf/0806.3240">arxiv.org/pdf/0806.3240</a></li>
+    <li>Decoherence, Chaos, and the Correspondence Principle (Habib–Shizume–Zurek) — <a href="https://www.academia.edu/31431293/Decoherence_Chaos_and_the_Correspondence_Principle">academia.edu/31431293</a></li>
+    <li>Light cone — <a href="https://en.wikipedia.org/wiki/Light_cone">en.wikipedia.org/wiki/Light_cone</a></li>
+    <li>Rosalind Franklin and the Advent of Molecular Biology (Cell; Photo 51) — <a href="https://www.cell.com/cell/fulltext/S0092-8674(20)30936-3">cell.com/cell/fulltext/S0092-8674(20)30936-3</a></li>
+    <li>Dispersal of Energy — Entropy (LibreTexts) — <a href="https://chem.libretexts.org/Courses/University_of_Arkansas_Little_Rock/Chem_1403:_General_Chemistry_2/Text/18:_Entropy_and_Free_Energy/18.02:_Dispersal_of_Energy-_Entropy">chem.libretexts.org — Entropy</a></li>
+    <li>The Second Law: Entropy and the Arrow of Time — <a href="https://physics.wyattau.com/course/f5-the-second-law/">physics.wyattau.com/course/f5-the-second-law</a></li>
+    <li>The 3·6·9 pattern (digital roots, Tesla quote) — <a href="https://www.gemater.com/docs/3-6-9-pattern">gemater.com/docs/3-6-9-pattern</a></li>
+    <li>Is Vortex Math Real? — <a href="https://369rabbithole.com/vortex-math/is-it-real/">369rabbithole.com/vortex-math/is-it-real</a></li>
+    <li>The magic squares are a space (Lo Shu) — <a href="https://www.matpic.com/essays/the-magic-squares-are-a-space/">matpic.com/essays/the-magic-squares-are-a-space</a></li>
+    <li>How Archimedes showed π ≈ 22/7 (arXiv) — <a href="https://arxiv.org/pdf/2008.07995">arxiv.org/pdf/2008.07995</a></li>
+    <li>The measurement of the circle and the number π — <a href="https://www.eulereyes.com/en/posts/historia/arquimedes/pi/">eulereyes.com/en/posts/historia/arquimedes/pi</a></li>
+    <li>Pi — <a href="https://en.wikipedia.org/wiki/Pi">en.wikipedia.org/wiki/Pi</a></li>
+    <li>Pi calculator from inscribed/circumscribed polygons (square bounds) — <a href="https://calculatorlib.com/pi-inscribed-circumscribed-polygon-calculator">calculatorlib.com/pi-inscribed-circumscribed-polygon-calculator</a></li>
+    <li>Matrix addition, subtraction, scalar multiplication — <a href="https://www.evanalysis.net/en/notes/math1030/matrix-algebra/matrix-addition-scalar-multiplication">evanalysis.net — matrix addition</a></li>
+    <li>The Extended Real Number System — <a href="https://en.wikipedia.org/wiki/Extended_real_line">en.wikipedia.org/wiki/Extended_real_line</a></li>
+    <li>Useful Tools: The Symbols of Science (φ, π, ψ, σ) — <a href="https://rsquarel7.com/blogs/news/symbols-of-science">rsquarel7.com/blogs/news/symbols-of-science</a></li>
+    <li>72 (number) — <a href="https://en.wikipedia.org/wiki/72_(number)">en.wikipedia.org/wiki/72_(number)</a></li>
+    <li>E₆ roots (J. Phys.: Conf. Ser. 128, 012061) — <a href="https://iopscience.iop.org/article/10.1088/1742-6596/128/1/012061/pdf">iopscience.iop.org/article/10.1088/1742-6596/128/1/012061</a></li>
+    <li>Partitions of Integers — <a href="https://en.wikipedia.org/wiki/Partition_function_(number_theory)">en.wikipedia.org/wiki/Partition_function_(number_theory)</a></li>
+    <li>Prime Number Algorithms (wheel factorization) — <a href="https://notes.camadkins.com/cs/dsa/prime-numbers-algorithms">notes.camadkins.com/cs/dsa/prime-numbers-algorithms</a></li>
+    <li>Number 999 — <a href="https://numbermath.com/number/999">numbermath.com/number/999</a></li>
+    <li>Number 6936 — <a href="https://www.aboutnumber.com/6936">aboutnumber.com/6936</a></li>
+    <li>Popper, Science as Falsification — <a href="https://people.math.harvard.edu/archive/NatureEvidence_2012/r05.pdf">people.math.harvard.edu — Popper</a></li>
+  </ul>
+</section>
+
+<footer>
+  <p>I prepared this assessment on 17 December 2026. My basis: the sources listed above, direct calculation, and the positions recorded in the reply of 7 December 2026.</p>
+</footer>
+</main>
+
+<script>
+(function(){
+  // Claim filter
+  var buttons = document.querySelectorAll('.filters button');
+  var claims = document.querySelectorAll('#claimList .claim');
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      buttons.forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+      btn.setAttribute('aria-pressed','true');
+      var f = btn.getAttribute('data-filter');
+      claims.forEach(function(c){
+        c.classList.toggle('hidden', f !== 'all' && c.getAttribute('data-cat') !== f);
+      });
+    });
+  });
+
+  // Determinant lab: det [[3,6,9],[y,z,x],[1,2,3]] is identically 0
+  var yIn=document.getElementById('yIn'), zIn=document.getElementById('zIn'), xIn=document.getElementById('xIn');
+  function detUpdate(){
+    var y=+yIn.value, z=+zIn.value, x=+xIn.value;
+    document.getElementById('yOut').textContent=y;
+    document.getElementById('zOut').textContent=z;
+    document.getElementById('xOut').textContent=x;
+    var det = 3*(z*3 - x*2) - 6*(y*3 - x*1) + 9*(y*2 - z*1);
+    document.getElementById('matrixView').innerHTML =
+      '⎡ 3&nbsp;&nbsp;6&nbsp;&nbsp;9 ⎤<br>⎢ '+y+'&nbsp;&nbsp;'+z+'&nbsp;&nbsp;'+x+' ⎥<br>⎣ 1&nbsp;&nbsp;2&nbsp;&nbsp;3 ⎦';
+    document.getElementById('detResult').textContent =
+      'det M = 3(3·'+z+' − 2·'+x+') − 6(3·'+y+' − '+x+') + 9(2·'+y+' − '+z+') = ' + det + '  ·  row 1 = 3 × row 3, always';
+  }
+  [yIn,zIn,xIn].forEach(function(el){ el.addEventListener('input', detUpdate); });
+  detUpdate();
+
+  // Polygon pi bounds: inscribed n·sin(π/n) < π < circumscribed n·tan(π/n)
+  var nIn=document.getElementById('nIn');
+  function piUpdate(){
+    var n=+nIn.value;
+    document.getElementById('nOut').textContent=n;
+    var lo=n*Math.sin(Math.PI/n), hi=n*Math.tan(Math.PI/n);
+    document.getElementById('piResult').textContent =
+      lo.toFixed(4)+'  <  π = 3.1416  <  '+hi.toFixed(4)+'   ·   gap '+(hi-lo).toFixed(4)+' at n = '+n;
+  }
+  nIn.addEventListener('input', piUpdate);
+  piUpdate();
+
+  // Digital root lab
+  var drIn=document.getElementById('drIn');
+  function drUpdate(){
+    var raw=drIn.value.replace(/[^0-9]/g,'');
+    var out=document.getElementById('drResult');
+    if(!raw){ out.textContent='A whole number is required.'; return; }
+    var sum=0; for(var i=0;i<raw.length;i++){ sum+= +raw[i]; }
+    var root=sum; while(root>9){ var s=0, t=root; while(t>0){ s+=t%10; t=Math.floor(t/10);} root=s; }
+    if(raw.replace(/^0+/,'')===''){ root=0; }
+    var div3 = (root%3===0 && root!==0);
+    out.textContent = raw+' → digit sum '+sum+' → digital root '+root+
+      (div3 ? '  ·  in {3,6,9}, so divisible by 3 — mod-9 arithmetic, nothing more' : '  ·  not divisible by 3');
+  }
+  drIn.addEventListener('input', drUpdate);
+  drUpdate();
+})();
+</script>
+</body>
+</html>
